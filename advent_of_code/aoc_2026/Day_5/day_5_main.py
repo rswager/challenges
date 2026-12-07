@@ -2,6 +2,7 @@ import re
 from enum import StrEnum
 from typing import Tuple, Dict
 from collections.abc import Callable
+from collections import deque
 from itertools import product
 
 def parse_input(input_in: str, has_answers: bool) -> Tuple[str, list[str]]:
@@ -66,10 +67,6 @@ class FancyMicrowave:
         return
 
 
-
-
-
-
     def add_number(self,command_in: str) -> None:
         value = command_in.replace("[","").replace("]","")
         if self.display == "0":
@@ -106,8 +103,8 @@ class FancyMicrowave:
 
 
 if __name__ == "__main__":
-    my_commands = "[9] [*9] [/2] [1->9] [oct] [bksp]"
-    #my_commands = "[4] [*9] [6] [/2] [1->9] [*7] [0->9] [oct] [bksp]"
+    #my_commands = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+    my_commands = "[4] [*9] [6] [/2] [1->9] [*7] [0->9] [oct] [bksp]"
     answer, command_set = parse_input(my_commands, False)
 
     every_perm = []
@@ -128,9 +125,29 @@ if __name__ == "__main__":
 
 
     # Part 2 Get all possible combinations # BFS
-    print(command_set)
     visited: set[int] = set()
-    visited.add(0) # add the first stage
+
+    q = deque()
+    q.append(0)
+    microwave: FancyMicrowave = FancyMicrowave()
+
+    while q:
+        # get our next thing to check
+        curr: int = q.popleft()
+
+        # visit all our neighbors
+        for command in command_set:
+            microwave.set_display(str(curr))
+            microwave.run_command(command)
+            new_value = int(microwave.display)
+            if new_value not in visited:
+                visited.add(new_value)
+                q.append(new_value)
+
+    print(sum(visited))
+
+
+
 
 
 
