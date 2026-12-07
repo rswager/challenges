@@ -100,7 +100,7 @@ if __name__ == '__main__':
             calculated_answer,
             'PASS' if answer == calculated_answer else f"FAIL {answer}"
         )
-
+    quit()
     print("\n\n###################################################\n",'Part 2\n')
 
     waypoints = 'roygbv'
