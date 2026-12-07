@@ -2,7 +2,8 @@ import re
 import networkx as nx
 from typing import Tuple
 
-
+## ?<start_point>
+## match.groups(start_point)
 INPUT_FORMAT =  r"(\d+)-(\d+(?:,\d+)*)"
 def parse_edges_from_input(input_in: list[str]) -> list[Tuple[str,str]]:
     # stored in the following format
@@ -19,6 +20,14 @@ def parse_edges_from_input(input_in: list[str]) -> list[Tuple[str,str]]:
                 edges.append((start_point, end_point))
     return edges
 
+def remove_edges(remove_list_in: list[str], edges_in: list[Tuple[str,str]]) -> list[Tuple[str,str]]:
+    new_edges: list[Tuple[str,str]] = []
+    for edge in edges_in:
+        start,end=edge
+        if start not in remove_list_in and end not in remove_list_in:
+            new_edges.append(edge)
+    return new_edges
+
 
 if __name__ == "__main__":
     filename = "input_1"
@@ -28,6 +37,23 @@ if __name__ == "__main__":
     inputs: list[str] = content.split("\n")
     edges = parse_edges_from_input(inputs)
 
-    G = nx.Graph()
-    G.add_edges_from(edges)
-    print(nx.adjacency_matrix(G).todense())
+    # Part 1
+    solved = False
+    while not solved:
+        G = nx.Graph()
+        G.add_edges_from(edges)
+        nodes = sorted(list(G.nodes))
+        data = nx.adjacency_matrix(G, nodelist=sorted(list(G.nodes))).todense()
+        remove_nodes = set()
+        for index, each in enumerate(data):
+            if sum(each)<4:
+                remove_nodes.add(nodes[index])
+        if len(G.nodes - remove_nodes) == 1:
+            print(G.nodes - remove_nodes)
+            solved = True
+        else:
+            edges = remove_edges(remove_nodes,edges)
+
+
+
+
